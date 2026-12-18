@@ -100,7 +100,11 @@ def font_face(keys):
     out = []
     for k in keys:
         fam, style, weight, fn = FONT_FILES[k]
-        b64 = base64.b64encode(open(os.path.join(FONTS, fn), "rb").read()).decode()
+        path = os.path.join(FONTS, fn)
+        if os.path.exists(path):
+            b64 = base64.b64encode(open(path, "rb").read()).decode()
+        else:  # binary fonts are stored base64-encoded (fonts_b64/*.woff.b64)
+            b64 = "".join(open(os.path.join(ROOT, "fonts_b64", fn + ".b64")).read().split())
         out.append(
             f"@font-face{{font-family:'{fam}';font-style:{style};font-weight:{weight};"
             f"src:url(data:font/woff;base64,{b64}) format('woff')}}"
