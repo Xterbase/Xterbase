@@ -9,7 +9,3 @@
 <a href="https://github.com/Xterbase/Luminous"><img src="./assets/repo-Luminous.svg" width="50%" alt="Luminous" /></a><a href="https://github.com/Xterbase/project-KIGAM_ENG.ver"><img src="./assets/repo-project-KIGAM_ENG.ver.svg" width="50%" alt="project-KIGAM_ENG.ver" /></a><br>
 <a href="https://github.com/Xterbase/Labs_TimetableDashboard"><img src="./assets/repo-Labs_TimetableDashboard.svg" width="50%" alt="Labs_TimetableDashboard" /></a><a href="https://github.com/Xterbase/driver-detection"><img src="./assets/repo-driver-detection.svg" width="50%" alt="driver-detection" /></a>
 </div>
-
-<p align="center">
-<a href="https://github.com/Xterbase">깃허브</a> &nbsp;/&nbsp; <a href="https://xterbase.github.io/smalldata-dengue/">뎅기열 분석 웹</a>
-</p>
