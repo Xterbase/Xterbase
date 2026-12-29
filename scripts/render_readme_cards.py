@@ -116,6 +116,15 @@ GAP = 12
 BOTTOM = 12
 
 
+SPEED = 2  # entrance animations only; looping effects keep their tempo
+ENTRANCE = re.compile(
+    r"(animation(?:-delay|-duration)?:(?:(?:rise|fade|grow|pop|tilein|slidein|arrowin|roll|ring) )?)(\d*\.?\d+)s")
+
+
+def speed_up(markup):
+    return ENTRANCE.sub(lambda m: f"{m[1]}{float(m[2]) / SPEED:.3g}s", markup)
+
+
 def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM):
     """Card of w x h drawn at x=left inside a transparent canvas, padded so rows tile exactly."""
     if left:
@@ -124,7 +133,7 @@ def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM):
     css = font_face(with_kr(fonts)) + BASE_CSS + extra_css
     if os.environ.get("STATIC"):
         css += ".r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}"
-    return (
+    return speed_up(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.3f}" height="{h}" viewBox="0 0 {w:.3f} {h}" '
         f'role="img" aria-label="{escape(label)}"><title>{escape(label)}</title>'
         f"<style>{css}</style>{body}</svg>"

@@ -6,10 +6,10 @@
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
 @keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(3px,-3px)}}
-.r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
-.f{opacity:0;animation:fade .9s ease-out both}
-.g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
-.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease-out both}
+.r{opacity:0;animation:rise 0.4s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
+.f{opacity:0;animation:fade 0.45s ease-out both}
+.g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow 0.4s cubic-bezier(.2,.7,.2,1) both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop 0.2s ease-out both}
 .live{animation:pulse 1.6s ease-in-out infinite}
 .n{transform-box:fill-box;animation:nudge 1.8s ease-in-out infinite}
 .nu{transform-box:fill-box;animation:nudgeup 1.8s ease-in-out infinite}
@@ -19,12 +19,12 @@
 @keyframes roll{from{transform:translateY(60px)}to{transform:none}}
 @keyframes sheen{0%{transform:translateX(-260px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
 @keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
-.ti{opacity:0;transform-box:fill-box;transform-origin:50% 60%;animation:tilein 1.1s cubic-bezier(.2,.8,.2,1) both}
-.sl{opacity:0;transform-box:fill-box;animation:slidein .6s cubic-bezier(.2,.7,.2,1) both}
-.ai{opacity:0;transform-box:fill-box;animation:arrowin .7s cubic-bezier(.2,.7,.2,1) both}
-.ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
+.ti{opacity:0;transform-box:fill-box;transform-origin:50% 60%;animation:tilein 0.55s cubic-bezier(.2,.8,.2,1) both}
+.sl{opacity:0;transform-box:fill-box;animation:slidein 0.3s cubic-bezier(.2,.7,.2,1) both}
+.ai{opacity:0;transform-box:fill-box;animation:arrowin 0.35s cubic-bezier(.2,.7,.2,1) both}
+.ro{transform-box:fill-box;animation:roll 0.4s cubic-bezier(.15,.8,.2,1) both}
 .sh{animation:sheen 5s ease-in-out infinite}
-.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
+.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 0.5s ease-out both}
 @media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}}
 </style>
 <defs>
@@ -33,17 +33,17 @@
   <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>
     <stop offset=".5" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
-<g class="ti" style="animation-delay:3.10s">
+<g class="ti" style="animation-delay:1.55s">
   <g clip-path="url(#card)">
     <rect width="285.3333333333333" height="210" fill="#0d9488"/>
-    <circle class="rg" style="animation-delay:3.60s" cx="245.33333333333331" cy="170" r="60" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
-    <rect class="sh" style="animation-delay:4.50s" x="0" y="-20" width="90" height="250" fill="url(#gl)" transform="translate(-260 0)"/>
+    <circle class="rg" style="animation-delay:1.8s" cx="245.33333333333331" cy="170" r="60" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+    <rect class="sh" style="animation-delay:2.25s" x="0" y="-20" width="90" height="250" fill="url(#gl)" transform="translate(-260 0)"/>
   </g>
-  <text class="sl" style="animation-delay:3.45s" x="24" y="38" font-family="'Geist Mono', 'Noto Sans KR', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.2" fill="#ffffff">비전 · AI</text>
-  <g class="ai" style="animation-delay:3.60s"><text class="n" style="animation-delay:4.40s" x="250" y="38" font-family="'Geist Mono', 'Noto Sans KR', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#ffffff">&#8594;</text></g>
-  <g clip-path="url(#slot)"><g class="ro" style="animation-delay:3.55s">
+  <text class="sl" style="animation-delay:1.73s" x="24" y="38" font-family="'Geist Mono', 'Noto Sans KR', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.2" fill="#ffffff">비전 · AI</text>
+  <g class="ai" style="animation-delay:1.8s"><text class="n" style="animation-delay:2.2s" x="250" y="38" font-family="'Geist Mono', 'Noto Sans KR', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#ffffff">&#8594;</text></g>
+  <g clip-path="url(#slot)"><g class="ro" style="animation-delay:1.77s">
     <text x="22" y="110" font-family="'Instrument Serif', 'Noto Serif KR', Georgia, serif" font-size="42" fill="#ffffff">컴퓨터 <tspan font-family="'Noto Serif KR', 'Noto Serif CJK KR', serif">비전</tspan></text>
   </g></g>
-  <text class="r" style="animation-delay:3.85s" x="24" y="146" font-family="Geist, 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif" font-size="13.5" fill="#ffffff" opacity=".92">YOLO11n 안전벨트 자동 라벨링·탐지,</text><text class="r" style="animation-delay:3.95s" x="24" y="167" font-family="Geist, 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif" font-size="13.5" fill="#ffffff" opacity=".92">OpenCV·PyTorch 비전 파이프라인.</text>
+  <text class="r" style="animation-delay:1.93s" x="24" y="146" font-family="Geist, 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif" font-size="13.5" fill="#ffffff" opacity=".92">YOLO11n 안전벨트 자동 라벨링·탐지,</text><text class="r" style="animation-delay:1.98s" x="24" y="167" font-family="Geist, 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif" font-size="13.5" fill="#ffffff" opacity=".92">OpenCV·PyTorch 비전 파이프라인.</text>
 </g>
 </svg>
