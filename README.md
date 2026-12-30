@@ -1,7 +1,7 @@
 <!-- 모든 카드는 scripts/render_readme_cards.py로 생성한 애니메이션 SVG입니다.
      카드 간격은 SVG 안에 포함되어 있으므로 빈 줄을 넣지 말고, 한 줄의 카드는 공백 없이 이어서 둡니다. -->
 <div align="center">
-<a href="https://github.com/Xterbase"><img src="./assets/hero.svg" width="100%" alt="민찬홍 — AI · 컴퓨터 비전 · 데이터 파이프라인" /></a><br>
+<a href="https://github.com/Xterbase"><img src="./assets/hero.svg" width="100%" alt="AI · 컴퓨터 비전 · 데이터 파이프라인" /></a><br>
 <img src="./assets/heatmap.svg" width="100%" alt="152 contributions · last 12 months" /><br>
 <img src="./assets/activity.svg" width="100%" alt="The last 12 months on GitHub" /><br>
 <a href="https://github.com/Xterbase/driver-detection"><img src="./assets/focus-vision.svg" width="33.333%" alt="비전 · AI: 컴퓨터 비전" /></a><a href="https://github.com/Xterbase/Luminous"><img src="./assets/focus-research.svg" width="33.333%" alt="연구: 연구 개발" /></a><a href="https://github.com/Xterbase"><img src="./assets/focus-stack.svg" width="33.333%" alt="핵심 스택: 10+ skills" /></a><br>
