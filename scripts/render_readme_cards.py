@@ -253,50 +253,154 @@ def generate_ascii_art():
     return out
 
 
+# ---- ASCII brain (side view, drawn with the same glyph set as the lens) --------
+# Unit-space geometry: x 0..1.36 (back -> front), y 0..1 (top -> bottom).
+BRAIN_CEREBRUM = [
+    (0.05, 0.50), (0.06, 0.36), (0.13, 0.23), (0.25, 0.12), (0.41, 0.05), (0.60, 0.02), (0.79, 0.03),
+    (0.97, 0.09), (1.12, 0.19), (1.23, 0.32), (1.28, 0.46), (1.25, 0.57), (1.15, 0.62), (1.03, 0.62),
+    (0.97, 0.68), (0.86, 0.74), (0.72, 0.75), (0.58, 0.71), (0.44, 0.69), (0.28, 0.69), (0.14, 0.63),
+]
+BRAIN_CEREBELLUM = [
+    (0.16, 0.66), (0.30, 0.68), (0.45, 0.68), (0.55, 0.74), (0.52, 0.84), (0.40, 0.90), (0.26, 0.88), (0.16, 0.79),
+]
+BRAIN_STEM = [(0.57, 0.68), (0.76, 0.70), (0.73, 0.80), (0.70, 0.90), (0.69, 0.99), (0.60, 0.99), (0.59, 0.88)]
+BRAIN_SULCI = [
+    [(1.05, 0.55), (0.90, 0.53), (0.74, 0.47), (0.58, 0.42), (0.46, 0.38)],   # lateral fissure
+    [(0.66, 0.03), (0.70, 0.13), (0.66, 0.22), (0.71, 0.31), (0.69, 0.39)],   # central sulcus
+    [(0.85, 0.05), (0.88, 0.15), (0.84, 0.25), (0.88, 0.36), (0.86, 0.44)],   # precentral
+    [(1.17, 0.27), (1.07, 0.24), (0.99, 0.29), (0.94, 0.25)],                 # frontal
+    [(1.26, 0.43), (1.15, 0.39), (1.06, 0.44), (0.97, 0.41)],
+    [(0.50, 0.05), (0.52, 0.15), (0.47, 0.24), (0.52, 0.32)],                 # postcentral
+    [(0.27, 0.13), (0.34, 0.21), (0.31, 0.30), (0.37, 0.39)],                 # parietal
+    [(0.07, 0.40), (0.17, 0.38), (0.23, 0.45), (0.33, 0.50)],                 # occipital
+    [(0.10, 0.56), (0.21, 0.56), (0.30, 0.61)],
+    [(0.90, 0.64), (0.76, 0.61), (0.62, 0.57), (0.48, 0.56), (0.40, 0.60)],   # temporal
+]
+BRAIN_FOLIA = [
+    [(0.18, 0.74), (0.33, 0.775), (0.53, 0.765)],
+    [(0.20, 0.81), (0.35, 0.84), (0.50, 0.83)],
+]
+
+
+def _smooth(pts, closed=False, steps=10):
+    """Catmull-Rom interpolation through pts."""
+    n, out = len(pts), []
+    for i in range(n if closed else n - 1):
+        if closed:
+            p = [pts[(i + k) % n] for k in (-1, 0, 1, 2)]
+        else:
+            p = [pts[max(0, min(n - 1, i + k))] for k in (-1, 0, 1, 2)]
+        for q in range(steps):
+            t = q / steps
+            out.append(tuple(
+                0.5 * (2 * p[1][a] + (p[2][a] - p[0][a]) * t
+                       + (2 * p[0][a] - 5 * p[1][a] + 4 * p[2][a] - p[3][a]) * t * t
+                       + (3 * p[1][a] - p[0][a] - 3 * p[2][a] + p[3][a]) * t ** 3)
+                for a in (0, 1)))
+    out.append(out[0] if closed else pts[-1])
+    return out
+
+
+def _inside(x, y, poly):
+    hit = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:]):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            hit = not hit
+    return hit
+
+
+def _dist(x, y, line):
+    best = 9.0
+    for (x1, y1), (x2, y2) in zip(line, line[1:]):
+        dx, dy = x2 - x1, y2 - y1
+        t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / ((dx * dx + dy * dy) or 1e-9)))
+        best = min(best, math.hypot(x - x1 - t * dx, y - y1 - t * dy))
+    return best
+
+
+def generate_ascii_brain(rows=42):
+    """0/1 cortex with '#/*' rim shading, '@:' lips and blank sulci, matching the lens barrel."""
+    cw, ch = 4.44, 8.2
+    size = (rows - 1) * ch / 1.02
+    cols = int(1.33 * size / cw) + 1
+    cerebrum = _smooth(BRAIN_CEREBRUM, closed=True)
+    others = [_smooth(BRAIN_CEREBELLUM, closed=True), _smooth(BRAIN_STEM, closed=True)]
+    sulci = [_smooth(c) for c in BRAIN_SULCI]
+    folia = [_smooth(c) for c in BRAIN_FOLIA]
+    out = []
+    for j in range(rows):
+        line = []
+        for i in range(cols):
+            x, y = i * cw / size, j * ch / size
+            bit = "1" if (i * 5 + j * 3) % 7 < 3 else "0"
+            c = " "
+            if _inside(x, y, cerebrum):
+                rim, fold = _dist(x, y, cerebrum), min(_dist(x, y, s) for s in sulci)
+                if rim < 0.016:
+                    c = "#"
+                elif fold < 0.009:
+                    c = " "
+                elif fold < 0.021:
+                    c = ":"
+                elif rim < 0.045:
+                    c = "+" if x - y > 0.55 else "*"
+                elif rim < 0.058:
+                    c = "@"
+                else:
+                    c = bit
+            elif _inside(x, y, others[0]):
+                rim = _dist(x, y, others[0])
+                c = "#" if rim < 0.016 else " " if min(_dist(x, y, s) for s in folia) < 0.012 else "+" if j % 2 else "*"
+            elif _inside(x, y, others[1]):
+                c = "#" if _dist(x, y, others[1]) < 0.016 else ":"
+            line.append(c)
+        out.append("".join(line).rstrip())
+    return out
+
+
 # ---- 1 · hero -----------------------------------------------------------------
+HERO_STEPS = [("AI", 46, 106), ("COMPUTER VISION", 226, 226), ("WEB", 700, 346)]  # staircase, top-left -> bottom-right
+
+
+def ascii_block(rows, x, y0, delay):
+    return "".join(
+        f'<text class="f" style="animation-delay:{delay + i * 0.018:.3f}s;animation-duration:.35s" '
+        f'xml:space="preserve" x="{x}" y="{y0 + i * 8.2:.1f}">{escape(txt)}</text>'
+        for i, txt in enumerate(rows) if txt
+    )
+
+
 def hero():
     h = 420
-    ascii_rows = generate_ascii_art()
-    portrait = []
-    for i, txt in enumerate(ascii_rows):
-        y = 40 + i * 8.2
-        portrait.append(
-            f'<text class="f" style="animation-delay:{0.25 + i * 0.018:.3f}s;animation-duration:.35s" '
-            f'xml:space="preserve" x="548" y="{y:.1f}" fill="{INK}" font-size="7.4" '
-            f'opacity="0.88">{escape(txt)}</text>'
-        )
-
+    art = ascii_block(generate_ascii_brain(), 74, 42, 0.25) + ascii_block(generate_ascii_art(), 548, 40, 0.45)
+    # a paper-coloured outline behind each word keeps it readable on top of the ASCII art
+    steps = "".join(
+        f'<g class="r" {d(0.9 + i * 0.3)} font-family="{SERIF}" font-size="64" letter-spacing="0">'
+        f'<text x="{x}" y="{y}" fill="{PAPER}" stroke="{PAPER}" stroke-width="9" stroke-linejoin="round" aria-hidden="true">{word}</text>'
+        f'<text x="{x}" y="{y}" fill="url(#shine)">{word}</text></g>'
+        for i, (word, x, y) in enumerate(HERO_STEPS)
+    )
     body = f"""
 <defs>
-  <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+  <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="0">
     <stop offset="0" stop-color="{INK}"/><stop offset=".42" stop-color="{INK}"/>
     <stop offset=".5" stop-color="{PRIMARY}"/><stop offset=".58" stop-color="{INK}"/>
     <stop offset="1" stop-color="{INK}"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="-600 0;600 0;600 0"
+    <animateTransform attributeName="gradientTransform" type="translate" values="-{W} 0;{W} 0;{W} 0"
       keyTimes="0;.45;1" dur="7s" begin="1.6s" repeatCount="indefinite"/>
   </linearGradient>
 </defs>
 <rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
-<g class="f" {d(0)}>
-  <rect class="live" x="48" y="49" width="8" height="8" rx="2" fill="{PRIMARY}"/>
-  <text x="66" y="57" font-family="{MONO}" font-size="11.5" letter-spacing="1" fill="{MUTED}">AI · COMPUTER VISION · DATA PIPELINE</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.4" fill="{INK}" fill-opacity=".72">
+  {art}
 </g>
-<text class="r" {d(0.2)} x="44" y="252" font-family="{KSERIF}" font-size="132" letter-spacing="-3" fill="url(#shine)">민찬홍</text>
-<g class="r" {d(0.55)}>
-  {text_lines(48, 330, [
-      "컴퓨터 비전과 AI 데이터 파이프라인을 연구·개발합니다.",
-  ], 27, f'font-family="{SANS}" font-size="16.5" fill="{INK_SOFT}"')}
-</g>
-<g class="f" {d(0.8)}>
+{steps}
+<g class="f" {d(1.8)}>
   <text x="48" y="394" font-family="{MONO}" font-size="13" fill="{INK}">github.com/Xterbase</text>
   <text class="nu" x="210" y="394" font-family="{MONO}" font-size="13" fill="{PRIMARY}">&#8599;</text>
 </g>
-<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
-  {''.join(portrait)}
-</g>
 """
-    write("hero.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
-                          "민찬홍 (@Xterbase). 컴퓨터 비전과 AI 데이터 파이프라인을 연구·개발합니다."))
+    write("hero.svg", svg(W, h, body, ["serif", "mono"], "AI · Computer Vision · Web (@Xterbase)"))
 
 
 # ---- 2 · world tiles (3 columns, exact Avi proportions) -----------------------
@@ -392,7 +496,13 @@ def activity(data):
 # ---- 4 · pinned repo cards (2x2 grid, width="50%" each = 434px + 6px side gap) ----
 REPO_W, REPO_H = (W - GAP) / 2, 168  # 434 x 168
 
-REPOS = [
+REPOS = [  # same repositories and order as the pins on the profile page
+    (
+        "Agentandem",
+        ["여러 코딩 에이전트가 동료처럼 묻고 도우며", "함께 일하는 로컬 웹 보드."],
+        "Rust  ·  HTML  ·  Shell",
+        SECONDARY,
+    ),
     (
         "Luminous",
         ["루미네선스(OSL/TL) 연대 해석을 돕는", "연구용 데이터 분석·시각화 도구."],
@@ -400,20 +510,14 @@ REPOS = [
         PRIMARY,
     ),
     (
-        "project-KIGAM_ENG.ver",
-        ["Luminous 연대 해석 도구의", "글로벌 연구자용 영문 배포판."],
-        "R  ·  PHP  ·  Python",
+        "Cave-dashboard",
+        ["동굴 환경 센서와 현장 CCTV를 통합한", "실시간·이력 모니터링 대시보드."],
+        "JavaScript  ·  Python  ·  FastAPI",
         SKY,
     ),
     (
-        "Labs_TimetableDashboard",
-        ["연구실 구성원의 일정을 한눈에 관리하는", "통합 시간표 웹 대시보드."],
-        "JavaScript  ·  PHP  ·  CSS",
-        SECONDARY,
-    ),
-    (
         "driver-detection",
-        ["YOLO11n 기반 운전자 안전벨트 착용 여부", "자동 라벨링 및 실시간 탐지 파이프라인."],
+        ["주간 RGB·야간 NIR 주행 환경의", "운전자 안전벨트 자동 라벨링·탐지."],
         "Python  ·  YOLO11n  ·  PyTorch",
         PINE,
     ),
@@ -509,7 +613,7 @@ if __name__ == "__main__":
     heatmap(data)
     activity(data)
     tile("focus-vision", "비전 · AI", PRIMARY, "#ffffff", "컴퓨터", "비전",
-         ["YOLO11n 안전벨트 자동 라벨링·탐지,", "OpenCV·PyTorch 비전 파이프라인."], 3.1, 0)
+         ["YOLO11n 안전벨트 자동 라벨링·탐지,", "OpenCV·PyTorch 기반 영상 인식."], 3.1, 0)
     tile("focus-research", "연구", SECONDARY, "#ffffff", "연구", "개발",
          ["OSL/TL 연대 해석 도구 및 연구용", "데이터 분석·웹 시스템 개발."], 3.35, 1)
     tile("focus-stack", "핵심 스택", TERTIARY, INK, "10+", "skills",
